@@ -61,6 +61,11 @@ default 30-minute interval should last several weeks.
 
 ## Setup
 
+> **Using an AI coding agent?** Point it at this repo and say: *"Set up
+> remarkable-wall-dashboard on this machine following AGENTS.md."* It will do the setup
+> and stop to ask you for the few steps only you can do: sudo, the USB cable, the tablet's
+> password, and your calendar link.
+
 Everything runs on **one machine on your home network**: a Raspberry Pi 4/5 (64-bit OS), a
 NAS, a mini PC or an old laptop. It renders the image every 15 minutes and serves it to the
 tablet. Rendering uses headless Chromium: about 300 MB of RAM for a few seconds.
