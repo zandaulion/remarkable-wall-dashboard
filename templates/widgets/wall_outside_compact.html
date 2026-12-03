@@ -1,0 +1,16 @@
+<style>
+  .w-oc { display:flex; flex-direction:column; justify-content:center; height:100%; gap:8px; }
+  .w-oc-top { display:flex; align-items:center; gap:18px; }
+  .w-oc-icon { line-height:0; }
+  .w-oc-temp { font-size:170px; font-weight:800; letter-spacing:-0.05em; line-height:0.9; font-variant-numeric:tabular-nums; }
+  .w-oc-feels { font-size:46px; font-weight:800; }
+  .w-oc-meta { font-size:32px; color:#333; font-variant-numeric:tabular-nums; }
+</style>
+<section class="w-oc">
+  <div class="w-oc-top">
+    <div class="w-oc-icon">{{ data.cur_icon_svg | safe }}</div>
+    <div class="w-oc-temp">{{ data.cur_temp_round }}</div>
+  </div>
+  <div class="w-oc-feels">se simte {{ data.cur_feels_round }}</div>
+  <div class="w-oc-meta">{{ data.horizon_hours }}h: {{ data.range_str }} · {{ data.cur_desc }}</div>
+</section>

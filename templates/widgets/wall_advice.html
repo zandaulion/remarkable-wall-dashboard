@@ -1,0 +1,24 @@
+<style>
+  .w-adv { border-top:5px solid #000; padding-top:14px; display:flex; flex-direction:column; gap:14px; }
+  .w-adv-head { font-size:44px; font-weight:800; line-height:1.2; }
+  .w-adv-head span { font-weight:500; color:#333; font-size:34px; }
+  .w-picto { display:flex; gap:18px; }
+  .w-pic { flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center;
+           border:3px solid #000; border-radius:14px; padding:8px 8px 8px; }
+  .w-pic.dark { background:#000; color:#fff; }
+  .w-pic svg { display:block; }
+  .w-pic-label { font-size:26px; font-weight:700; line-height:1.15; }
+</style>
+<section class="w-adv">
+  <div class="w-adv-head">{{ data.headline }}{% if data.precip_note and data.precip_note != "Fără precipitații" %} <span>· {{ data.precip_note }}</span>{% endif %}</div>
+  {% if data.chips %}
+  <div class="w-picto">
+    {% for chip in data.chips %}
+      <div class="w-pic{% if chip.emphasis %} dark{% endif %}">
+        {{ chip.big_icon | safe }}
+        <div class="w-pic-label">{{ chip.label }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

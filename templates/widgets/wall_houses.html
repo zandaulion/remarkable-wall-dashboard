@@ -1,0 +1,43 @@
+<style>
+  .w-houses { display:grid; grid-template-columns:repeat({{ options.columns | default(2) }}, 1fr); gap:22px; }
+  .w-house { border:3px solid #000; border-radius:16px; padding:16px 22px 14px; display:flex;
+             flex-direction:column; gap:6px; }
+  .w-house.cold { border-width:7px; }
+  .w-house-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .w-house-name { font-size:46px; font-weight:800; line-height:1.05; }
+  .w-badges { display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+  .w-badge { font-size:28px; font-weight:800; border:3px solid #000; border-radius:8px;
+             padding:2px 10px; text-transform:uppercase; white-space:nowrap; }
+  .w-badge.dark { background:#000; color:#fff; }
+  .w-house-temp { font-size:124px; font-weight:800; letter-spacing:-0.04em; line-height:1;
+                  font-variant-numeric:tabular-nums; }
+  .w-house-temp small { font-size:64px; }
+  .w-house-sub { font-size:32px; color:#222; font-variant-numeric:tabular-nums; }
+  .w-house-spark { line-height:0; margin-top:4px; }
+</style>
+<div class="w-houses">
+  {% for c in data.cards %}
+    {% set whole, frac = c.temp.split('.') if '.' in c.temp else (c.temp, '') %}
+    <article class="w-house{% if c.is_cold %} cold{% endif %}">
+      <div class="w-house-top">
+        <div class="w-house-name">{{ c.location }}</div>
+        <div class="w-badges">
+          {% if c.is_cold %}<span class="w-badge dark">Frig</span>{% endif %}
+          {% if c.heating_now %}<span class="w-badge dark">Încălzire</span>{% endif %}
+          {% if c.is_low_bat %}<span class="w-badge">Bat {{ c.battery }}%</span>{% endif %}
+          {% if c.is_stale %}<span class="w-badge">{{ c.stale_label }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="w-house-temp">{{ whole }}{% if frac %}<small>.{{ frac }}</small>{% endif %}°</div>
+      <div class="w-house-sub">
+        {%- set parts = [] -%}
+        {%- if c.has_thermostat %}{% set _ = parts.append("țintă " ~ c.setpoint ~ "°") %}{% endif -%}
+        {%- set _ = parts.append((data.days * 24) ~ "h " ~ c.t_min ~ "–" ~ c.t_max ~ "°") -%}
+        {%- if c.humidity is not none %}{% set _ = parts.append("umid. " ~ c.humidity ~ "%") %}{% endif -%}
+        {{ parts | join(" · ") }}
+      </div>
+      <div class="w-house-spark">{{ c.chart_svg | safe }}</div>
+    </article>
+  {% endfor %}
+</div>
+{% if not data.cards %}<div class="widget-error">Termostat indisponibil{% if error %}: {{ error }}{% endif %}</div>{% endif %}

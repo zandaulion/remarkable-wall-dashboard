@@ -1,0 +1,35 @@
+<style>
+  .w-cal { border-top:5px solid #000; padding-top:12px; }
+  .w-cal-day { display:flex; gap:24px; align-items:baseline; padding:2px 0; }
+  .w-cal-day + .w-cal-day { border-top:2px solid #bbb; padding-top:6px; margin-top:2px; }
+  .w-cal-dname { font-size:42px; font-weight:800; width:200px; flex-shrink:0; }
+  .w-cal-list { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .w-cal-ev { display:flex; gap:20px; align-items:baseline; font-size:44px; line-height:1.12; }
+  .w-cal-time { font-weight:800; width:160px; flex-shrink:0; font-variant-numeric:tabular-nums; }
+  .w-cal-time.allday { font-size:28px; font-weight:700; }
+  .w-cal-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .w-cal-label { font-size:26px; color:#444; flex-shrink:0; }
+  .w-cal-empty { font-size:36px; color:#333; }
+</style>
+<section class="w-cal">
+  {% if data.groups %}
+    {% for g in data.groups %}
+      <div class="w-cal-day">
+        <div class="w-cal-dname">{{ g.name }}</div>
+        <div class="w-cal-list">
+          {% for e in g.events %}
+            <div class="w-cal-ev">
+              <span class="w-cal-time{% if e.all_day %} allday{% endif %}">{{ e.time }}</span>
+              <span class="w-cal-title">{{ e.title }}</span>
+              {% if data.show_labels and e.label %}<span class="w-cal-label">{{ e.label }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  {% elif error and not data %}
+    <div class="w-cal-empty">Calendar indisponibil</div>
+  {% else %}
+    <div class="w-cal-empty">Nimic în calendar azi și mâine</div>
+  {% endif %}
+</section>

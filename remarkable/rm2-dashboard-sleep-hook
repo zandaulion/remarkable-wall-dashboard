@@ -1,0 +1,23 @@
+#!/bin/sh
+# systemd-sleep hook (installed in /lib/systemd/system-sleep/ on the rM2).
+# pre:  arm the RTC so the tablet wakes up for the next dashboard refresh.
+# post: start the refresh without blocking the resume.
+. /home/root/rm2-dashboard/env
+RTC=/sys/class/rtc/rtc0
+# The server can override the interval (fetched by rm2-refresh.sh)
+[ -s /home/root/rm2-dashboard/interval ] && INTERVAL_SEC="$(cat /home/root/rm2-dashboard/interval)"
+case "$1" in
+  pre)
+    # The RTC must be allowed to wake the system, or the alarm is ignored.
+    [ -w "$RTC/device/power/wakeup" ] && echo enabled > "$RTC/device/power/wakeup"
+    echo 0 > "$RTC/wakealarm"
+    echo "+${INTERVAL_SEC:-1800}" > "$RTC/wakealarm"
+    echo "rm2-dashboard: wake alarm $(cat "$RTC/wakealarm") (now $(cat "$RTC/since_epoch")), wakeup=$(cat "$RTC/device/power/wakeup" 2>/dev/null)" > /dev/kmsg
+    ;;
+  post)
+    echo "rm2-dashboard: resumed (wakeup irq $(cat /sys/power/pm_wakeup_irq 2>/dev/null))" > /dev/kmsg
+    # restart, not start: a previous run may still be frozen in its 60 s safety-net
+    # wait from before this sleep, which would turn "start" into a no-op
+    systemctl restart --no-block rm2-dashboard-refresh.service
+    ;;
+esac

@@ -1,0 +1,24 @@
+<section class="outfit-banner">
+  <div class="outfit-left">
+    <div class="outfit-kicker">De ieșit · {{ data.location }}</div>
+    <div class="outfit-feels mono">Se simt {{ data.cur_feels }}</div>
+    <div class="outfit-meta mono">Acum {{ data.cur_temp }} · {{ data.horizon_hours }}h {{ data.range_str }}</div>
+  </div>
+  <div class="outfit-right">
+    <div class="outfit-head-row">
+      <div class="outfit-headline">{{ data.headline }}</div>
+      <div class="outfit-cond mono">
+        Vânt {{ data.wind_str }} · {{ data.precip_note }}
+        {% if stale %}<span class="stale-tag">Din cache</span>{% endif %}
+      </div>
+    </div>
+    <div class="outfit-chips">
+      {% for chip in data.chips %}
+        <span class="outfit-chip{% if chip.emphasis %} dark{% endif %}">
+          {{ chip.icon | safe }}
+          <span>{{ chip.label }}</span>
+        </span>
+      {% endfor %}
+    </div>
+  </div>
+</section>

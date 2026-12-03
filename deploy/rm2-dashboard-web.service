@@ -1,0 +1,19 @@
+# User unit for the machine that serves the PNG on the home LAN.
+# Install: ~/.config/systemd/user/rm2-dashboard-web.service
+# User-unit fallback (no sandbox: see rm2-dashboard-web.system.service).
+# Needs ~/.config/rm2-dashboard/env with DASHBOARD_TOKEN=... and LISTEN_HOST=<LAN IP>
+[Unit]
+Description=reMarkable 2 Dashboard PNG server (home LAN)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/rm2-dashboard/env
+Environment=DASHBOARD_OUTPUT_DIR=%h/rm2-dashboard/output
+ExecStart=/usr/bin/python3 %h/rm2-dashboard/serve.py --host ${LISTEN_HOST} --port 8119
+Restart=always
+RestartSec=10
+MemoryMax=100M
+
+[Install]
+WantedBy=default.target

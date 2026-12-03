@@ -1,0 +1,15 @@
+[Unit]
+Description=Render reMarkable 2 E-Ink Dashboard
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/projects/remarkable-dashboard
+EnvironmentFile=-%h/.config/remarkable-dashboard/env
+ExecStart=/usr/bin/python3 %h/projects/remarkable-dashboard/render.py
+# Leading '-': a failed push (server offline) does not mark the render failed.
+ExecStartPost=-%h/projects/remarkable-dashboard/deploy/push-to-server.sh
+Nice=10
+MemoryHigh=600M
+MemoryMax=900M
+TimeoutStartSec=120

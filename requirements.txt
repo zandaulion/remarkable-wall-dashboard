@@ -1,0 +1,5 @@
+jinja2>=3.0
+pyyaml>=5.4
+pillow>=9.0
+icalendar>=5.0
+recurring-ical-events>=2.0,<4

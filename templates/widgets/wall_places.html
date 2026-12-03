@@ -1,0 +1,33 @@
+<style>
+  .w-pl { display:grid; grid-template-columns:repeat({{ data.cards | length if data.cards else 3 }}, 1fr); gap:18px;
+          border-top:5px solid #000; padding-top:18px; }
+  .w-pc { border:3px solid #000; border-radius:14px; padding:12px 16px; display:flex; flex-direction:column; gap:4px; }
+  .w-pc.cold { border-width:6px; }
+  .w-pc-name { font-size:34px; font-weight:800; }
+  .w-pc-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  .w-pc-temp { font-size:84px; font-weight:800; letter-spacing:-0.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .w-pc-temp small { font-size:46px; }
+  .w-pc-badges { display:flex; flex-wrap:wrap; gap:6px; min-height:36px; }
+  .w-pc-badge { font-size:24px; font-weight:800; border:2.5px solid #000; border-radius:7px; padding:1px 8px; text-transform:uppercase; }
+  .w-pc-badge.dark { background:#000; color:#fff; }
+  .w-pc-out { display:flex; align-items:center; gap:8px; font-size:30px; color:#222; font-variant-numeric:tabular-nums;
+              border-top:2px solid #ccc; padding-top:6px; margin-top:2px; }
+</style>
+<section class="w-pl">
+  {% for c in data.cards %}
+    {% set whole, frac = c.temp.split('.') if '.' in c.temp else (c.temp, '') %}
+    <article class="w-pc{% if c.is_cold %} cold{% endif %}">
+      <div class="w-pc-name">{{ c.location }}</div>
+      <div class="w-pc-temp">{{ whole }}{% if frac %}<small>.{{ frac }}</small>{% endif %}°</div>
+      <div class="w-pc-badges">
+        {% if c.is_cold %}<span class="w-pc-badge dark">Frig</span>{% endif %}
+        {% if c.heating_now %}<span class="w-pc-badge dark">Încălzire</span>{% endif %}
+        {% if c.is_low_bat %}<span class="w-pc-badge">Bat {{ c.battery }}%</span>{% endif %}
+        {% if c.is_stale %}<span class="w-pc-badge">{{ c.stale_label }}</span>{% endif %}
+      </div>
+      {% if c.today %}
+        <div class="w-pc-out">{{ c.today.icon_svg | safe }}<span>afară {{ c.today.hi }}° / {{ c.today.lo }}°</span></div>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>

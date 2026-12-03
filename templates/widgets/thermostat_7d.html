@@ -1,0 +1,80 @@
+<div>
+  <div class="section-bar">
+    <div class="section-title">Temperatură interioară · Ultimele {{ data.days }} zile</div>
+    <div class="section-meta">
+      <span><span class="legend-swatch legend-solid"></span>Temp</span>
+      {% if data.mode == "grid" %}
+        <span><span class="legend-swatch legend-dash"></span>Țintă</span>
+        <span><span class="legend-heat"></span>Încălzire pornită</span>
+      {% endif %}
+      {% if stale %}
+        <span class="stale-tag">Din cache</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not data.cards %}
+    <div class="widget-error">Datele termostatului sunt indisponibile{% if error %}: {{ error }}{% endif %}</div>
+  {% elif data.mode == "combined" %}
+    <div class="thermo-combined-card">
+      {{ data.combined_svg | safe }}
+    </div>
+  {% else %}
+    <div class="thermo-grid">
+      {% for c in data.cards %}
+        <article class="thermo-card{% if c.is_cold %} is-cold{% endif %}">
+          <div class="thermo-top">
+            <div>
+              <div class="thermo-loc-row">
+                <span class="thermo-loc">{{ c.location }}</span>
+                {% if c.is_cold %}
+                  <span class="mini-badge dark">Frig</span>
+                {% endif %}
+                {% if c.heating_now %}
+                  <span class="mini-badge dark">Încălzire</span>
+                {% endif %}
+                {% if c.is_low_bat %}
+                  <span class="mini-badge light">Bat {{ c.battery }}%</span>
+                {% endif %}
+                {% if c.is_stale %}
+                  <span class="mini-badge light">{{ c.stale_label }}</span>
+                {% endif %}
+              </div>
+              <div class="thermo-sub">
+                {{ c.room }}
+                {% if c.humidity is not none %}
+                  · <span class="mono">Umid. {{ c.humidity }}%</span>
+                {% endif %}
+                {% if c.battery is not none and not c.is_low_bat %}
+                  · <span class="mono">Bat {{ c.battery }}%</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="thermo-reading">
+              <div class="thermo-temp mono">{{ c.temp }}°</div>
+              {% if c.has_thermostat %}
+                <div class="thermo-set mono">
+                  Țintă {{ c.setpoint }}°{% if not c.setpoint_plotted %} ↑{% endif %} · {{ "PORNIT" if c.heating_now else "Oprit" }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="thermo-chart">
+            {{ c.chart_svg | safe }}
+          </div>
+
+          <div class="thermo-foot mono">
+            <span>Min {{ c.t_min }}° · Med {{ c.t_avg }}° · Max {{ c.t_max }}°</span>
+            {% if c.has_thermostat %}
+              <span>Încălzire {{ c.heating_pct }}%</span>
+            {% elif c.humidity is not none %}
+              <span>Umiditate {{ c.humidity }}%</span>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,29 @@
+# System-unit variant of rm2-dashboard-web.service, for hosts where a user unit
+# cannot sandbox itself (Ubuntu's apparmor_restrict_unprivileged_userns=1).
+# Install as /etc/systemd/system/rm2-dashboard-web.service, replacing <USER>.
+[Unit]
+Description=reMarkable 2 Dashboard PNG server (home LAN)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<USER>
+EnvironmentFile=/home/<USER>/.config/rm2-dashboard/env
+Environment=DASHBOARD_OUTPUT_DIR=/home/<USER>/rm2-dashboard/output
+ExecStart=/usr/bin/python3 /home/<USER>/rm2-dashboard/serve.py --host ${LISTEN_HOST} --port 8119
+Restart=always
+RestartSec=10
+MemoryMax=100M
+ProtectSystem=strict
+TemporaryFileSystem=/home
+BindReadOnlyPaths=/home/<USER>/rm2-dashboard
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

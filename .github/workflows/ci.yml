@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Unit tests and demo render (HTML)
+        run: python -m unittest discover -s tests -t . -v
+      - name: Tablet scripts parse
+        run: for f in remarkable/*.sh remarkable/rm2-dashboard-sleep-hook deploy/*.sh; do sh -n "$f"; done
+      - name: Demo render to PNG (headless Chromium)
+        run: |
+          pip install playwright && python -m playwright install --with-deps chromium-headless-shell
+          python render.py --demo
+          python -c "from PIL import Image; im = Image.open('demo/out/dashboard.png'); assert im.size == (1404, 1872) and im.mode == 'L', im"

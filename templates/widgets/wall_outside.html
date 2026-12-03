@@ -1,0 +1,36 @@
+<style>
+  .w-out { display:flex; flex-direction:column; gap:18px; }
+  .w-out-top { display:flex; align-items:center; gap:28px; }
+  .w-out-icon { line-height:0; flex-shrink:0; }
+  .w-out-temp { font-size:170px; font-weight:800; letter-spacing:-0.05em; line-height:0.9;
+                font-variant-numeric:tabular-nums; }
+  .w-out-side { display:flex; flex-direction:column; gap:10px; margin-left:auto; text-align:right; }
+  .w-out-feels { font-size:58px; font-weight:800; line-height:1; }
+  .w-out-range { font-size:38px; color:#222; font-variant-numeric:tabular-nums; }
+  .w-out-cond { font-size:34px; color:#333; }
+  .w-out-head { font-size:46px; font-weight:800; line-height:1.15; }
+  .w-chips { display:flex; flex-wrap:wrap; gap:14px; }
+  .w-chip { display:inline-flex; align-items:center; gap:10px; font-size:36px; font-weight:700;
+            border:3px solid #000; border-radius:12px; padding:6px 18px; }
+  .w-chip.dark { background:#000; color:#fff; }
+  .w-chip svg { width:34px; height:34px; }
+</style>
+<section class="w-out">
+  <div class="w-out-top">
+    <div class="w-out-icon">{{ data.cur_icon_svg | safe }}</div>
+    <div class="w-out-temp">{{ data.cur_temp_round }}</div>
+    <div class="w-out-side">
+      <div class="w-out-feels">se simte {{ data.cur_feels_round }}</div>
+      <div class="w-out-range">{{ data.horizon_hours }}h: {{ data.range_str }}</div>
+      <div class="w-out-cond">{{ data.cur_desc }} · {{ data.wind_str }}</div>
+    </div>
+  </div>
+  <div class="w-out-head">{{ data.headline }}</div>
+  {% if data.chips %}
+  <div class="w-chips">
+    {% for chip in data.chips %}
+      <span class="w-chip{% if chip.emphasis %} dark{% endif %}">{{ chip.icon | safe }}{{ chip.label }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

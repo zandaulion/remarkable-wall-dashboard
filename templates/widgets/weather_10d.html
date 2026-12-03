@@ -1,0 +1,60 @@
+<div>
+  <div class="section-bar">
+    <div class="section-title">Prognoză meteo · {{ data.days_count }} zile</div>
+    <div class="section-meta">
+      <span>Open-Meteo · Min / Max zilnic și precipitații</span>
+      {% if stale %}
+        <span class="stale-tag">Din cache</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not data.forecasts %}
+    <div class="widget-error">Prognoza meteo este indisponibilă{% if error %}: {{ error }}{% endif %}</div>
+  {% else %}
+    <div class="weather-stack">
+      {% for loc in data.forecasts %}
+        <article class="weather-loc-card">
+          <div class="weather-loc-hdr">
+            <div class="weather-loc-title">
+              <span class="weather-loc-name">{{ loc.name }}</span>
+              {% if loc.subtitle %}
+                <span class="weather-loc-sub">{{ loc.subtitle }}</span>
+              {% endif %}
+            </div>
+            <div class="weather-now">
+              {{ loc.current_icon_svg | safe }}
+              <span class="weather-now-temp mono">{{ loc.current_temp }}</span>
+              <span>{{ loc.current_desc }}</span>
+              {% if loc.current_wind %}
+                <span class="mono">· {{ loc.current_wind }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="weather-days">
+            {% for d in loc.days %}
+              <div class="wday{% if d.is_today %} is-today{% endif %}">
+                <div class="wday-name">{{ d.dow }}</div>
+                <div class="wday-num mono">{{ d.day_num }}</div>
+                <div class="wday-icon">{{ d.icon_svg | safe }}</div>
+                <div class="wday-hi mono">{{ d.hi }}°</div>
+                <div class="wday-bar-track">
+                  <div class="wday-bar-fill" style="top: {{ d.bar_top_pct }}%; height: {{ d.bar_height_pct }}%;"></div>
+                </div>
+                <div class="wday-lo mono">{{ d.lo }}°</div>
+                {% if d.precip_prob >= 15 %}
+                  <div class="wday-precip mono"><svg viewBox="0 0 10 12" width="8" height="10" style="vertical-align:-1px;margin-right:2px;"><path d="M5 1C5 1 1 5.6 1 8a4 4 0 0 0 8 0C9 5.6 5 1 5 1z" fill="#000"/></svg>{{ d.precip_prob }}%</div>
+                {% elif d.precip_mm >= 0.3 %}
+                  <div class="wday-precip mono"><svg viewBox="0 0 10 12" width="8" height="10" style="vertical-align:-1px;margin-right:2px;"><path d="M5 1C5 1 1 5.6 1 8a4 4 0 0 0 8 0C9 5.6 5 1 5 1z" fill="#000"/></svg>{{ d.precip_mm }}mm</div>
+                {% else %}
+                  <div class="wday-precip dry mono">·</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

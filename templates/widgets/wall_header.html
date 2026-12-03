@@ -1,0 +1,10 @@
+<style>
+  .w-hdr { display:flex; justify-content:space-between; align-items:baseline;
+           border-bottom:5px solid #000; padding-bottom:14px; }
+  .w-hdr-date { font-size:72px; font-weight:800; letter-spacing:-0.02em; line-height:1; }
+  .w-hdr-upd { font-size:36px; font-weight:600; color:#333; font-variant-numeric:tabular-nums; }
+</style>
+<header class="w-hdr">
+  <div class="w-hdr-date">{{ data.weekday }} {{ data.date_str.rsplit(' ', 1)[0] }}</div>
+  <div class="w-hdr-upd">actualizat {{ data.time_str }}</div>
+</header>

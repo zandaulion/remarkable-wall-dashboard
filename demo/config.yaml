@@ -1,0 +1,78 @@
+# Demo configuration: invented places, public coordinates, generated data.
+# Render with:  ./render.py --demo   (writes demo/out/, never touches cache/)
+display:
+  width: 1404
+  height: 1872
+  grayscale: true
+  timezone: "Europe/Bucharest"
+
+locations:
+  - name: "Bucharest"            # weather only (Piața Universității)
+    display_name: "București"
+    lat: 44.4355
+    lon: 26.1025
+  - name: "Home"                 # thermostat location name -> label on screen
+    display_name: "Acasă"
+    lat: 44.4355
+    lon: 26.1025
+  - name: "Flat"
+    display_name: "Garsoniera"
+    lat: 44.4268
+    lon: 26.1025
+  - name: "Cabin"
+    display_name: "Cabana"
+    lat: 45.3500                 # Sinaia
+    lon: 25.5510
+  - name: "Seaside"
+    display_name: "La mare"
+    lat: 44.1733                 # Constanța
+    lon: 28.6383
+
+thermostat: {}                   # data from the thermostat API (demo: generated)
+
+widgets:
+  # Home-first wall layout (option A). Older layouts: config.detailed.yaml
+  - type: wall_header
+    col_span: 12
+
+  # Hero row: outside now | inside at home
+  - type: wall_outside_compact
+    col_span: 6
+    options:
+      location: "Home"
+      horizon_hours: 10
+
+  - type: wall_houses
+    col_span: 6
+    options:
+      days: 2
+      columns: 1
+      chart: axes         # labelled axes; "spark" for a bare line
+      chart_height: 200
+      locations: ["Home"]
+
+  - type: wall_advice
+    col_span: 12
+    options:
+      location: "Home"
+      horizon_hours: 10
+      icon_size: 64
+
+  # Needs CALENDAR_ICS_URLS in ~/.config/remarkable-dashboard/env (see widgets/calendar.py)
+  - type: calendar
+    col_span: 12
+    options:
+      days: 3
+      max_events: 6
+
+  - type: wall_forecast
+    col_span: 12
+    options:
+      days: 5
+      icon_size: 96
+      locations: ["Bucharest"]
+
+  - type: wall_places
+    col_span: 12
+    options:
+      locations: ["Flat", "Cabin", "Seaside"]

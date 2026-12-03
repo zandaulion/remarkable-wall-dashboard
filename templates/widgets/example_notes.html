@@ -1,0 +1,12 @@
+<div>
+  <div class="section-bar">
+    <div class="section-title">{{ data.heading }}</div>
+  </div>
+  <div class="notes-card">
+    <ul class="notes-list">
+      {% for item in data.items %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+# Your setup stays on your machines: places, coordinates, rendered images
+/config.yaml
+/config.*.yaml
+cache/
+cache.*/
+output/
+demo/out/
+*.env
+.env
+env
+__pycache__/
+*.pyc

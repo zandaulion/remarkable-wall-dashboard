@@ -1,0 +1,21 @@
+<header class="hdr">
+  <div>
+    <div class="hdr-date">{{ data.weekday }}, {{ data.date_str }}</div>
+    <div class="hdr-sub">
+      <span>{{ data.title }}</span>
+      <span>·</span>
+      <span class="mono">Actualizat {{ data.time_str }}</span>
+      <span>·</span>
+      <span>{{ data.timezone }}</span>
+    </div>
+  </div>
+  <div class="hdr-alerts">
+    {% if data.alerts %}
+      {% for a in data.alerts %}
+        <span class="pill pill-{{ a.level }} mono">{{ a.label }}</span>
+      {% endfor %}
+    {% else %}
+      <span class="pill pill-ok">Toți senzorii funcționează normal</span>
+    {% endif %}
+  </div>
+</header>
