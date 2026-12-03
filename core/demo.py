@@ -111,6 +111,9 @@ _EVENTS = [  # (day offset, "HH:MM" or None for all-day, title)
     (1, "17:00", "Înot"),
     (2, "10:00", "Piață"),
     (2, "19:00", "Cină la prieteni"),
+    (3, "09:00", "Mecanic"),
+    (3, "12:30", "Prânz cu colegii"),
+    (3, "18:00", "Concert"),
 ]
 
 

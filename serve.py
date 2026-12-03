@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Tiny loopback HTTP server to serve the latest rendered dashboard.png / preview.
+"""Small HTTP server for the rendered dashboard.png / preview.
+
+One-machine setup: `serve.py --host <LAN IP> --render-every 15m` renders on a
+timer in the background and serves the result; nothing else to run.
+Two-machine setup: render elsewhere, copy the PNG into DASHBOARD_OUTPUT_DIR,
+and run serve.py without --render-every.
+
 
 Binds to 127.0.0.1 by default; pass --host <LAN IP> to serve the tablet on the
 home network. DASHBOARD_TOKEN must be set: requests need `Authorization: Bearer
@@ -111,13 +117,67 @@ def _post(handler: "DashboardHandler") -> None:
 DashboardHandler.do_POST = _post  # type: ignore[attr-defined]
 
 
+def parse_duration(text: str) -> int:
+    """'900', '15m', '1h' -> seconds."""
+    text = text.strip().lower()
+    mult = {"s": 1, "m": 60, "h": 3600}.get(text[-1:], 1)
+    num = text[:-1] if text[-1:] in "smh" else text
+    seconds = int(float(num) * mult)
+    if seconds < 60:
+        raise argparse.ArgumentTypeError("render interval must be at least 60 s")
+    return seconds
+
+
+def render_loop(every: int, config: Path, demo: bool) -> None:
+    """Render now, then every `every` seconds. Failures are logged and retried."""
+    import logging
+    import os
+    import sys
+    import time
+
+    sys.path.insert(0, str(ROOT))
+    if demo:
+        os.environ["DASHBOARD_DEMO"] = "1"
+    import render  # only needed in this mode; the plain server stays stdlib-only
+
+    import tempfile
+
+    log = logging.getLogger("dashboard.serve")
+    # Demo data must never land in the real cache (it is the fallback when a source fails)
+    cache_dir = Path(tempfile.mkdtemp(prefix="dashboard_demo_cache_")) if demo else (
+        Path(os.environ["DASHBOARD_CACHE_DIR"]) if os.environ.get("DASHBOARD_CACHE_DIR") else None)
+    while True:
+        started = time.monotonic()
+        try:
+            render.build_dashboard(config, OUTPUT_DIR, cache_dir=cache_dir)
+        except Exception:
+            log.exception("render failed; keeping the previous image")
+        time.sleep(max(30.0, every - (time.monotonic() - started)))
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Serve rendered reMarkable dashboard")
-    parser.add_argument("--host", default="127.0.0.1")
+    parser = argparse.ArgumentParser(description="Serve the rendered reMarkable dashboard")
+    parser.add_argument("--host", default="127.0.0.1", help="address to listen on (your LAN IP)")
     parser.add_argument("--port", type=int, default=8119)
+    parser.add_argument("--render-every", type=parse_duration, metavar="15m",
+                        help="also render on this interval (one-machine setup)")
+    parser.add_argument("--config", type=Path, default=ROOT / "config.yaml")
+    parser.add_argument("--demo", action="store_true", help="render invented data (with --render-every)")
     args = parser.parse_args()
     if len(TOKEN) < 24:
         raise SystemExit("DASHBOARD_TOKEN is missing or too short; refusing to serve.")
+    if args.render_every:
+        import threading
+
+        config = ROOT / "demo" / "config.yaml" if args.demo else args.config
+        if not config.exists():
+            raise SystemExit(f"{config} not found: copy demo/config.yaml to config.yaml and edit it.")
+        threading.Thread(target=render_loop, args=(args.render_every, config, args.demo), daemon=True).start()
+    import signal
+    import sys
+
+    # As PID 1 in a container nothing stops us on SIGTERM unless we handle it
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     srv = ThreadingHTTPServer((args.host, args.port), DashboardHandler)
     print(f"Serving {OUTPUT_DIR} on http://{args.host}:{args.port} ", flush=True)
     srv.serve_forever()

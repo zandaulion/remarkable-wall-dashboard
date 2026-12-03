@@ -27,6 +27,8 @@
         </div>
       </div>
     {% endfor %}
+  {% elif data.not_configured %}
+    <div class="w-cal-empty">Niciun calendar configurat (CALENDAR_ICS_URLS)</div>
   {% elif error and not data %}
     <div class="w-cal-empty">Calendar indisponibil</div>
   {% else %}

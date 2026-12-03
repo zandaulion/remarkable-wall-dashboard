@@ -6,7 +6,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PNG="$ROOT/output/dashboard.png"
-: "${PUSH_TARGET:?Set PUSH_TARGET=<ssh-host>:<remote-dir>}"
+# One-machine setups do not push anywhere.
+[ -n "${PUSH_TARGET:-}" ] || exit 0
 HOST="${PUSH_TARGET%%:*}"
 DIR="${PUSH_TARGET#*:}"
 

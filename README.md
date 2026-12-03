@@ -26,10 +26,11 @@ Everything is drawn at sizes readable from a few metres: the smallest text is 24
 ## How it works
 
 ```
-render host (every 15 min)          LAN server                    reMarkable 2
-render.py ─ HTML ─ headless   ──ssh──▶ serve.py on <lan-ip>:8119 ◀── wakes on RTC alarm,
-Chromium ─ 1404×1872 PNG               token required                downloads PNG,
-                                                                     sleeps again
+one machine on your LAN                            reMarkable 2
+serve.py --render-every 15m                        wakes on its RTC alarm,
+  render: HTML → headless Chromium → 1404×1872 PNG ◀── downloads the PNG
+  serve:  <lan-ip>:8119, token required                (token in a header),
+                                                       sleeps again
 ```
 
 The tablet runs **nothing it downloads**. It only fetches a PNG and copies it over its stock
@@ -60,50 +61,87 @@ default 30-minute interval should last several weeks.
 
 ## Setup
 
-### 1. Try the demo (no tablet, no network)
+Everything runs on **one machine on your home network**: a Raspberry Pi 4/5 (64-bit OS), a
+NAS, a mini PC or an old laptop. It renders the image every 15 minutes and serves it to the
+tablet. Rendering uses headless Chromium: about 300 MB of RAM for a few seconds.
+
+### Option A: download and install (Debian, Ubuntu, Raspberry Pi OS)
+
+Get `remarkable-wall-dashboard-<version>.tar.gz` from the
+[latest release](https://github.com/zandaulion/remarkable-wall-dashboard/releases/latest), then:
 
 ```bash
-pip install -r requirements.txt          # plus Chromium: playwright install chromium-headless-shell
-./render.py --demo                       # → demo/out/dashboard.png
+tar xzf remarkable-wall-dashboard-*.tar.gz && cd remarkable-wall-dashboard-*/
+./install.sh
 ```
 
-### 2. Configure and render for real
+The installer:
+- installs Python, Chromium and fonts;
+- creates `config.yaml` from `config.example.yaml`;
+- generates the access token and detects the machine's LAN address;
+- starts the `remarkable-wall-dashboard` systemd service;
+- prints the preview link and the exact command for the tablet.
+
+It is safe to run again and keeps your settings. `git clone` works the same way as the download.
+
+### Option B: Docker (amd64 and arm64)
 
 ```bash
-cp demo/config.yaml config.yaml          # your places, coordinates, layout (gitignored)
-cp env.example ~/.config/remarkable-dashboard/env && chmod 600 ~/.config/remarkable-dashboard/env
-./deploy/thermo-pair.sh <invite-code>    # optional: link the thermostat app (see below)
-cp deploy/remarkable-dashboard.{service,timer} ~/.config/systemd/user/
-systemctl --user daemon-reload && systemctl --user enable --now remarkable-dashboard.timer
+mkdir rwd && cd rwd
+curl -LO https://raw.githubusercontent.com/zandaulion/remarkable-wall-dashboard/main/compose.yaml
+curl -L -o config.yaml https://raw.githubusercontent.com/zandaulion/remarkable-wall-dashboard/main/config.example.yaml
+echo "DASHBOARD_TOKEN=$(openssl rand -base64 32 | tr -d '/+=')" > .env
+docker compose up -d
 ```
 
-Each render is copied to `PUSH_TARGET` over SSH.
+The image is `ghcr.io/zandaulion/remarkable-wall-dashboard`. The PNG and the cache live in
+the `data` volume. To install on the tablet you also need the `remarkable/` scripts from the
+release download.
 
-### 3. Serve it on your LAN
+### Configure
 
-On the machine the tablet will pull from (it can be the render host):
+- **`config.yaml`:** your time zone, your coordinates (right-click a spot in any map app) and
+  which widgets to show.
+- **Env file** (`~/.config/remarkable-dashboard/env`, or `.env` for Docker):
+  - **calendars:** `CALENDAR_ICS_URLS`. In Google Calendar: Settings → your calendar →
+    *Integrate calendar* → *Secret address in iCal format*. Several calendars: `"Me|https://… Family|https://…"`.
+  - **thermostat:** `THERMO_API` and `THERMO_DEVICE_TOKEN`, written by `deploy/thermo-pair.sh <invite-code>`.
 
-- copy `serve.py` to `~/rm2-dashboard/`;
-- create `~/.config/rm2-dashboard/env` with `DASHBOARD_TOKEN` and `LISTEN_HOST`;
-- install `deploy/rm2-dashboard-web.system.service` (sandboxed) or the user-unit fallback.
+  See `env.example` for every setting.
+- **Apply changes:** `sudo systemctl restart remarkable-wall-dashboard`, or `docker compose restart`.
+- **Preview** in any browser on your LAN: `http://<lan-ip>:8119/preview?token=<token>`.
+- **Try it without any setup:** `./render.py --demo` renders invented data to `demo/out/`.
 
-`serve.py` refuses to start without a token. It serves `/dashboard.png`, `/preview`,
-`/interval` and accepts `POST /log`. Keep it off the internet: the page shows which homes
-are empty and cold.
+Keep port 8119 off the internet. The page can show which homes are empty and cold, and the
+tablet only needs your LAN.
 
-### 4. Install on the reMarkable 2
+### Install on the reMarkable 2
 
-Find the root password under **Settings → About → Copyrights and licenses**, at the bottom of
-"GPLv3 Compliance". Connect over USB and run `ssh-copy-id root@10.11.99.1`. Then:
+1. **Turn on SSH key access.** Find the root password under **Settings → About → Copyrights and
+   licenses**, at the bottom of "GPLv3 Compliance". Connect the tablet over USB and run
+   `ssh-copy-id root@10.11.99.1`.
+2. **Install,** using the command `install.sh` printed:
 
-```bash
-DASHBOARD_TOKEN=<token> ./remarkable/install-on-rm2.sh root@10.11.99.1 "http://<lan-ip>:8119/dashboard.png" 1800
-```
+   ```bash
+   DASHBOARD_TOKEN=<token> ./remarkable/install-on-rm2.sh root@10.11.99.1 "http://<lan-ip>:8119/dashboard.png" 1800
+   ```
+3. **Unplug it, press the power button, and hang it up.**
 
 To uninstall and restore the stock sleep image: `./remarkable/install-on-rm2.sh root@10.11.99.1 --uninstall`.
 
 **Firmware updates replace the root partition and remove the hook.** Re-run the installer
 after an update.
+
+### Advanced: render on one machine, serve from another
+
+If your data sources are only reachable from a server outside your home (for example, a
+thermostat API on a VPS), render there and push the PNG to a LAN machine:
+
+- **Render host:**
+  - install `deploy/remarkable-dashboard.{service,timer}`;
+  - set `PUSH_TARGET=<ssh-host>:<dir>` in its env file. Each render is copied over SSH.
+- **LAN machine:** run only `serve.py` with `DASHBOARD_OUTPUT_DIR=<dir>`. It needs nothing
+  but Python. `deploy/rm2-dashboard-web.system.service` is a sandboxed unit for it.
 
 ## Thermostat integration
 

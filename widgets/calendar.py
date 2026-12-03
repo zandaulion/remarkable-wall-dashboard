@@ -27,7 +27,7 @@ class CalendarWidget(BaseWidget):
     def fetch(self) -> dict[str, Any]:
         cals = sources.calendar_urls()
         if not cals:
-            raise RuntimeError("CALENDAR_ICS_URLS is not set")
+            return {"groups": [], "show_labels": False, "days": 0, "not_configured": True}
         tz = ZoneInfo(self.global_config.get("display", {}).get("timezone", "Europe/Bucharest"))
         now = datetime.now(tz)
         days = int(self.options.get("days", 2))

@@ -1,0 +1,16 @@
+# docker compose up -d   (see README: "Docker")
+services:
+  dashboard:
+    image: ghcr.io/zandaulion/remarkable-wall-dashboard:latest
+    restart: unless-stopped
+    ports:
+      # Reachable from your LAN only if the host is not exposed to the internet.
+      # To listen on one address only: "192.168.1.10:8119:8119"
+      - "8119:8119"
+    env_file: .env                      # DASHBOARD_TOKEN, CALENDAR_ICS_URLS, THERMO_* (see env.example)
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - data:/data                      # output/dashboard.png, output/interval.txt, cache
+
+volumes:
+  data:                                 # named volume: created with the right owner

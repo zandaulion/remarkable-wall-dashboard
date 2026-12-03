@@ -22,3 +22,36 @@ jobs:
           pip install playwright && python -m playwright install --with-deps chromium-headless-shell
           python render.py --demo
           python -c "from PIL import Image; im = Image.open('demo/out/dashboard.png'); assert im.size == (1404, 1872) and im.mode == 'L', im"
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.sh on a clean runner (without the service)
+        run: ./install.sh --no-service --lan-ip 192.0.2.10
+      - name: The installed setup renders and serves
+        run: |
+          set -a; . ~/.config/remarkable-dashboard/env; set +a
+          .venv/bin/python serve.py --host 127.0.0.1 --port 18119 --render-every 15m --demo &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o out.png -w '%{http_code}' -H "Authorization: Bearer $DASHBOARD_TOKEN" http://127.0.0.1:18119/dashboard.png || true)
+            [ "$code" = 200 ] && break; sleep 2
+          done
+          test "$code" = 200 && file out.png | grep -q "1404 x 1872"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (amd64)
+        run: docker build -t rwd:ci .
+      - name: The container renders and serves
+        run: |
+          docker run -d --name rwd -p 127.0.0.1:18119:8119 -e DASHBOARD_TOKEN=ci-token-ci-token-ci-token-ci \
+            rwd:ci python serve.py --host 0.0.0.0 --render-every 15m --demo
+          for i in $(seq 1 60); do
+            code=$(curl -s -o out.png -w '%{http_code}' -H "Authorization: Bearer ci-token-ci-token-ci-token-ci" http://127.0.0.1:18119/dashboard.png || true)
+            [ "$code" = 200 ] && break; sleep 2
+          done
+          docker logs rwd | tail -n 5
+          test "$code" = 200 && file out.png | grep -q "1404 x 1872"

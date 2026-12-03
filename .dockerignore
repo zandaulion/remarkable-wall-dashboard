@@ -1,0 +1,13 @@
+.git
+.github
+config.yaml
+config.*.yaml
+cache
+cache.*
+output
+demo/out
+docs
+tests
+*.env
+env
+__pycache__
