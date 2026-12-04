@@ -53,6 +53,8 @@ After=network-online.target
 Type=oneshot
 ExecStart=$D/rm2-refresh.sh
 TimeoutStartSec=180
+# Each wake restarts the refresh, which stops the previous run's post-sleep wait: not a failure
+SuccessExitStatus=SIGTERM
 EOF
 
 ssh "$TARGET" 'cat > /etc/systemd/system/rm2-dashboard-refresh.timer' <<EOF
