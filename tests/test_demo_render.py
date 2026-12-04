@@ -39,6 +39,9 @@ class DemoRender(unittest.TestCase):
         for text in ("Azi", "Mâine", "toată ziua", "Dentist", "Înot", "Cină la prieteni"):
             self.assertIn(text, self.html)
 
+    def test_home_card_shows_target_next_to_temperature(self):
+        self.assertIn('class="w-house-set">→ 21.5°', self.html)
+
     def test_chart_has_labelled_axes(self):
         self.assertIn("°</text>", self.html)
 

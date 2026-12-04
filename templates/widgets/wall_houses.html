@@ -12,6 +12,8 @@
   .w-house-temp { font-size:124px; font-weight:800; letter-spacing:-0.04em; line-height:1;
                   font-variant-numeric:tabular-nums; }
   .w-house-temp small { font-size:64px; }
+  .w-house-reading { display:flex; align-items:baseline; gap:22px; flex-wrap:wrap; }
+  .w-house-set { font-size:56px; font-weight:700; color:#333; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .w-house-sub { font-size:32px; color:#222; font-variant-numeric:tabular-nums; }
   .w-house-spark { line-height:0; margin-top:4px; }
 </style>
@@ -28,10 +30,13 @@
           {% if c.is_stale %}<span class="w-badge">{{ c.stale_label }}</span>{% endif %}
         </div>
       </div>
-      <div class="w-house-temp">{{ whole }}{% if frac %}<small>.{{ frac }}</small>{% endif %}°</div>
+      <div class="w-house-reading">
+        <div class="w-house-temp">{{ whole }}{% if frac %}<small>.{{ frac }}</small>{% endif %}°</div>
+        {% if c.has_thermostat and c.setpoint %}<div class="w-house-set">→ {{ c.setpoint }}°</div>{% endif %}
+      </div>
       <div class="w-house-sub">
         {%- set parts = [] -%}
-        {%- if c.has_thermostat %}{% set _ = parts.append("țintă " ~ c.setpoint ~ "°") %}{% endif -%}
+        
         {%- set _ = parts.append((data.days * 24) ~ "h " ~ c.t_min ~ "–" ~ c.t_max ~ "°") -%}
         {%- if c.humidity is not none %}{% set _ = parts.append("umid. " ~ c.humidity ~ "%") %}{% endif -%}
         {{ parts | join(" · ") }}
