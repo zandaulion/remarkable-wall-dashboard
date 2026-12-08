@@ -3,7 +3,7 @@
 Turn a **reMarkable 2** into a cordless wall dashboard: weather, your agenda and
 home temperatures on the sleep screen. The tablet wakes itself every 30 minutes,
 fetches a fresh image from a machine on your home network, and goes back to deep
-sleep. No cloud, no app on the tablet, weeks per charge.
+sleep. No cloud, no app on the tablet, about 7 weeks per charge.
 
 <p align="center"><img src="docs/demo.png" width="420" alt="Demo render: outside temperature, home thermostat chart, dressing advice, agenda, 5-day forecast and three smaller place cards"></p>
 
@@ -56,8 +56,9 @@ The server can change the wake interval (`interval.txt`), and the tablet posts i
 sleep/refresh log lines back to the server after each wake. Most problems can be diagnosed
 without taking it off the wall.
 
-In early tests on firmware 3.29, a 5-minute interval cost about 0.6% battery per hour, so the
-default 30-minute interval should last several weeks.
+**Battery:** measured over five days on firmware 3.29 at the default 30-minute interval, the
+battery dropped a steady 1% every 12 hours (about 2% a day). A full charge lasts about
+**7 weeks**.
 
 ## Setup
 
