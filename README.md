@@ -53,7 +53,8 @@ sleep image. The interesting part is getting a stock reMarkable to wake, refresh
 6. **While USB power is connected it never sleeps**, so SSH over USB always works.
 
 The server can change the wake interval (`interval.txt`), and the tablet posts its recent
-sleep/refresh log lines back to the server after each wake. Most problems can be diagnosed
+sleep/refresh log lines and battery level back to the server after each wake. Below 20% the
+dashboard shows a **BAT** badge in its header, so the wall tells you when to charge it. Most problems can be diagnosed
 without taking it off the wall.
 
 **Battery:** measured over five days on firmware 3.29 at the default 30-minute interval, the

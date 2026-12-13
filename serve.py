@@ -64,6 +64,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._serve_file(OUTPUT_DIR / "dashboard.png", "image/png")
         elif route in ("/preview", "/dashboard.html"):
             self._serve_file(OUTPUT_DIR / "dashboard.html", "text/html; charset=utf-8")
+        elif route == "/tablet":
+            import json
+
+            body = json.dumps(TABLET).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
         elif route == "/interval":
             # Wake interval for the tablet, editable on this host without
             # touching the tablet. The tablet validates the range itself.
@@ -91,6 +100,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 
 MAX_LOG_BYTES = 64 * 1024
+# Latest status the tablet reported in its log upload ("battery=NN% Status ...")
+TABLET: dict = {}
+
+
+def _remember_tablet(line: str) -> None:
+    import json
+    import re
+    import time
+
+    m = re.match(r"battery=(\d+)% (\w+)", line)
+    if not m:
+        return
+    TABLET.update(battery=int(m.group(1)), status=m.group(2), reported_at=int(time.time()))
+    try:  # one-machine setups read this file when rendering; read-only dirs just skip it
+        tmp = OUTPUT_DIR / "tablet.json.tmp"
+        tmp.write_text(json.dumps(TABLET))
+        tmp.replace(OUTPUT_DIR / "tablet.json")
+    except OSError:
+        pass
 
 
 def _post(handler: "DashboardHandler") -> None:
@@ -106,6 +134,7 @@ def _post(handler: "DashboardHandler") -> None:
         return
     text = handler.rfile.read(length).decode("utf-8", "replace")
     # One-way log channel: lines go to this service's journal, nothing else.
+    _remember_tablet(text.split("\n", 1)[0])
     for line in text.splitlines():
         clean = "".join(ch for ch in line if ch.isprintable())[:300]
         if clean:

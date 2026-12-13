@@ -21,9 +21,20 @@ class WallHeader(HeaderWidget):
     template = "widgets/wall_header.html"
 
     def fetch(self) -> dict[str, Any]:
+        import time
+
+        from core import sources
+
         # Alerts are shown on the house tiles instead
         self.options = {**self.options, "show_thermostat_alerts": False}
-        return super().fetch()
+        data = super().fetch()
+        # The tablet's own battery: a badge only when it needs charging soon
+        tab = sources.tablet_status()
+        fresh = time.time() - float(tab.get("reported_at", 0)) < 24 * 3600
+        low = int(self.options.get("battery_warn_pct", 20))
+        if fresh and tab.get("battery") is not None and tab["battery"] < low and tab.get("status") != "Charging":
+            data["tablet_battery"] = int(tab["battery"])
+        return data
 
 
 @register_widget

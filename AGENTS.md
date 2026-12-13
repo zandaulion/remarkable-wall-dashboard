@@ -92,6 +92,8 @@ These were found on a stock reMarkable 2 with firmware 3.29.
   ```bash
   journalctl -u remarkable-wall-dashboard | grep 'rm2|'    # one-machine install
   ```
+- The latest battery level is at `GET /tablet` and, where the output folder is writable,
+  in `tablet.json` there. The header shows a BAT badge below 20% (`battery_warn_pct`).
 - To change the wake interval without touching the tablet, write a number of seconds
   (300–21600) to `interval.txt` in the output directory. The tablet picks it up at its next wake.
 - Downloads appear as `GET /dashboard.png` lines in the same log. Gaps longer than the

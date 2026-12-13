@@ -15,3 +15,12 @@ DIR="${PUSH_TARGET#*:}"
 ssh -T -o BatchMode=yes -o ConnectTimeout=15 "$HOST" \
   "mkdir -p '$DIR' && cat > '$DIR/dashboard.png.tmp' && mv '$DIR/dashboard.png.tmp' '$DIR/dashboard.png'" \
   < "$PNG"
+
+# Bring the tablet's last reported status (battery) back for the next render.
+# The LAN server only listens on its LAN address, so ask it from its own side.
+REMOTE_ENV="${REMOTE_ENV:-.config/rm2-dashboard/env}"
+ssh -T -o BatchMode=yes -o ConnectTimeout=15 "$HOST" \
+  "set -a; . '$REMOTE_ENV' 2>/dev/null; set +a; curl -fsS -m 10 -H \"Authorization: Bearer \$DASHBOARD_TOKEN\" http://\$LISTEN_HOST:8119/tablet" \
+  > "$ROOT/output/tablet.json.tmp" 2>/dev/null \
+  && mv "$ROOT/output/tablet.json.tmp" "$ROOT/output/tablet.json" \
+  || rm -f "$ROOT/output/tablet.json.tmp"

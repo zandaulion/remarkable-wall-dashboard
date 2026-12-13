@@ -76,3 +76,19 @@ def thermo_history(location: str, hours: int) -> list[dict[str, Any]]:
         return demo.thermo_history(location, hours)
     q = urllib.parse.urlencode({"location": location, "hours": hours})
     return _thermo(f"/api/history?{q}")["points"]
+
+
+# --- the tablet's own status (battery), as last reported to serve.py --------
+def tablet_status() -> dict[str, Any]:
+    """{"battery": int, "status": "Discharging", "reported_at": epoch} or {}."""
+    if demo_mode():
+        from core import demo
+        return demo.tablet_status()
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    out = Path(os.environ.get("DASHBOARD_OUTPUT_DIR") or root / "output")
+    try:
+        return json.loads((out / "tablet.json").read_text())
+    except (OSError, ValueError):
+        return {}

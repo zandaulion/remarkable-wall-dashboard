@@ -134,3 +134,12 @@ def ics(_url: str) -> bytes:
         lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines).encode()
+
+
+# --- tablet ---------------------------------------------------------------------
+def tablet_status() -> dict[str, Any]:
+    import os
+    import time
+
+    level = int(os.environ.get("DASHBOARD_DEMO_BATTERY", "64"))
+    return {"battery": level, "status": "Discharging", "reported_at": int(time.time()) - 600}

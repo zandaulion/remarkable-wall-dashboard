@@ -65,6 +65,16 @@ class Serve(unittest.TestCase):
         self.assertEqual(self.req("/log", data=b"hello\nworld")[0], 204)
         self.assertEqual(self.req("/log", data=b"x", auth=False)[0], 401)
 
+    def test_tablet_status_from_log_upload(self):
+        import json
+
+        self.assertEqual(self.req("/log", data=b"battery=17% Discharging uptime=12.0s\nmore")[0], 204)
+        status, body = self.req("/tablet")
+        self.assertEqual(status, 200)
+        self.assertEqual({k: v for k, v in json.loads(body).items() if k != "reported_at"},
+                         {"battery": 17, "status": "Discharging"})
+        self.assertEqual(self.req("/tablet", auth=False)[0], 401)
+
     def test_refuses_to_start_without_token(self):
         env = {k: v for k, v in os.environ.items() if k != "DASHBOARD_TOKEN"}
         p = subprocess.run([sys.executable, str(ROOT / "serve.py"), "--port", str(free_port())],
