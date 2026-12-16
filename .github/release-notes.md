@@ -1,3 +1,19 @@
+## What's new in v1.1.0
+
+- **Forecast as temperature bars:** each day's low-to-high bar on one scale shared by all
+  days, a dot at the current temperature, and the rain chance (`style: bars`).
+- **Tablet battery badge:** BAT NN% in the header when the tablet drops below 20%. The
+  server learns the level from the tablet's log uploads and serves it at `/tablet`.
+- **Home card:** the thermostat target sits beside the temperature (`21.1° → 21.5°`).
+- **Battery life measured:** about 7 weeks per charge at the 30-minute interval
+  (1% every 12 hours over five days).
+- **Layout fixes:** everything fits with 6 agenda events and a full advice row, and the rain
+  note no longer breaks mid-value.
+- **Tablet unit:** a refresh stopped by the next wake is no longer logged as a failure.
+  Re-run `install-on-rm2.sh` to pick this up.
+- **Two screenshots in the README:** the full layout and the starter layout without a
+  thermostat.
+
 Turn a reMarkable 2 into a cordless wall dashboard. See the README for the full guide.
 
 **Install on one machine** (Debian, Ubuntu, Raspberry Pi OS 64-bit):

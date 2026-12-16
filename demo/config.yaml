@@ -48,7 +48,7 @@ widgets:
       days: 2
       columns: 1
       chart: axes         # labelled axes; "spark" for a bare line
-      chart_height: 200
+      chart_height: 180
       locations: ["Home"]
 
   - type: wall_advice
@@ -56,7 +56,7 @@ widgets:
     options:
       location: "Home"
       horizon_hours: 10
-      icon_size: 64
+      icon_size: 56
 
   # Needs CALENDAR_ICS_URLS in ~/.config/remarkable-dashboard/env (see widgets/calendar.py)
   - type: calendar
@@ -70,7 +70,7 @@ widgets:
     options:
       days: 5
       style: bars         # low-high bars on a shared scale; omit for columns
-      icon_size: 56
+      icon_size: 48
       locations: ["Bucharest"]
 
   - type: wall_places

@@ -31,7 +31,7 @@ widgets:
     options:
       location: "Home"
       horizon_hours: 10
-      icon_size: 64
+      icon_size: 56
 
   # Needs CALENDAR_ICS_URLS in the env file; remove this block for no agenda
   - type: calendar
@@ -44,5 +44,6 @@ widgets:
     col_span: 12
     options:
       days: 5
-      icon_size: 96
+      style: bars         # low-high bars on a shared scale; omit for columns
+      icon_size: 48
       locations: ["Home"]

@@ -116,6 +116,10 @@ These were found on a stock reMarkable 2 with firmware 3.29.
   - check nothing is cut off at the bottom of the 1872 px page.
 
   Text meant to be read from across a room should stay at 24 px or larger.
+- **When it overflows,** take space from the generous parts first: the home chart
+  (`chart_height`), the pictograms (`icon_size`), the forecast rows. Do not shrink the agenda
+  text. Measure the fit by finding the last dark pixel row of the PNG: it must be above the
+  page's bottom margin (1846 of 1872).
 - **Run the tests before committing:**
 
   ```bash

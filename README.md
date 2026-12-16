@@ -5,20 +5,33 @@ home temperatures on the sleep screen. The tablet wakes itself every 30 minutes,
 fetches a fresh image from a machine on your home network, and goes back to deep
 sleep. No cloud, no app on the tablet, about 7 weeks per charge.
 
-<p align="center"><img src="docs/demo.png" width="420" alt="Demo render: outside temperature, home thermostat chart, dressing advice, agenda, 5-day forecast and three smaller place cards"></p>
+<p align="center">
+  <img src="docs/demo.png" width="400" alt="Full layout: outside temperature, home temperature with its thermostat target and a 48-hour chart, dressing advice with pictograms, agenda, a 5-day forecast drawn as low-to-high temperature bars, and three smaller place cards">
+  &nbsp;
+  <img src="docs/example.png" width="400" alt="Starter layout without a thermostat: outside temperature, dressing advice with pictograms, a longer agenda, and the 5-day forecast as temperature bars">
+</p>
 
-*Demo render with invented data (`./render.py --demo`). The interface is in Romanian.*
+*Demo renders with invented data. Left: the full layout with the [thermostat](https://github.com/zandaulion/thermostat)
+app (`./render.py --demo`). Right: the starter layout `install.sh` sets up, without a thermostat
+(`config.example.yaml`). The interface is in Romanian.*
 
 ## What it shows
 
 - **Outside now:** temperature, feels-like, the next 10 hours ([Open-Meteo](https://open-meteo.com/), no API key).
-- **Home:** indoor temperature, thermostat target and a 48-hour chart with heating periods,
-  from the [thermostat](https://github.com/zandaulion/thermostat) app.
+- **Home:** indoor temperature with the thermostat's target beside it (`21.1° → 21.5°`) and a
+  48-hour chart with labelled axes and heating periods, from the
+  [thermostat](https://github.com/zandaulion/thermostat) app.
 - **What to wear:** a one-line recommendation plus pictograms (jacket, boots, hat, umbrella…),
   based on feels-like temperature, wind, rain, snow and UV over the coming hours.
-- **Agenda:** the next 3 days from any iCal calendar (Google Calendar's secret address works).
+- **Agenda:** the next days from any iCal calendar (Google Calendar's secret address works).
   Events marked private show as "busy".
-- **5-day forecast** and small cards for other places (indoor temperature, alerts, today's weather there).
+- **5-day forecast as temperature bars:** each day's low-to-high bar on one scale shared by all
+  days, a dot at the current temperature, and the rain chance when it is 30% or more.
+  `style: bars` in `config.yaml`; leave it out for the classic columns.
+- **Other places:** small cards with indoor temperature, alerts (cold, low sensor battery,
+  silent sensor) and today's weather there.
+- **The tablet's own battery:** a **BAT** badge in the header when it drops below 20%, so the
+  wall tells you when to charge it.
 
 Everything is drawn at sizes readable from a few metres: the smallest text is 24 px on a
 226 ppi screen.
