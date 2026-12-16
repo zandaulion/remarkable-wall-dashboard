@@ -73,6 +73,8 @@ class WallForecast(Weather10dWidget):
             for d in loc["days"]:
                 d["icon_svg"] = weather_icon_svg(d.get("icon", "cloud"), size=size)
         data["main"] = data["forecasts"][0] if data["forecasts"] else None
+        if data["main"] and self.options.get("style") == "bars":
+            _add_bars(data["main"])
         # Other places: today and tomorrow only
         data["others"] = [{**f, "days": f["days"][:2]} for f in data["forecasts"][1:]]
         return data
@@ -89,6 +91,27 @@ class WallOutsideCompact(OutfitAdviceWidget):
         data = super().fetch()
         data["cur_icon_svg"] = weather_icon_svg(data.get("cur_icon", "cloud"), size=int(self.options.get("icon_size", 110)))
         return data
+
+
+def _add_bars(loc: dict[str, Any]) -> None:
+    """Position each day's low-high bar on one scale shared by all days.
+
+    Today's row also gets a dot at the current temperature.
+    """
+    days = loc["days"]
+    try:
+        now = float(str(loc.get("current_temp", "")).rstrip("°"))
+    except ValueError:
+        now = None
+    lows = [d["lo"] for d in days] + ([now] if now is not None else [])
+    highs = [d["hi"] for d in days] + ([now] if now is not None else [])
+    lo, hi = min(lows), max(highs)
+    span = max(hi - lo, 1)
+    for i, d in enumerate(days):
+        d["bar_left"] = round((d["lo"] - lo) / span * 100, 1)
+        d["bar_width"] = round(max((d["hi"] - d["lo"]) / span * 100, 3), 1)
+        if i == 0 and now is not None:
+            d["now_pos"] = round((now - lo) / span * 100, 1)
 
 
 # Wall pictograms: 48x48 grid, 3-unit strokes in currentColor (works on dark chips).

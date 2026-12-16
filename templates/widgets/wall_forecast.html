@@ -11,9 +11,41 @@
   .w-fc-row-name { font-size:40px; font-weight:800; width:300px; }
   .w-fc-row-day { display:flex; align-items:center; gap:10px; flex:1; font-size:36px; }
   .w-fc-row-day b { font-variant-numeric:tabular-nums; }
+  /* style: bars — one row per day, low-high bar on a scale shared by all days */
+  .w-fb { display:flex; flex-direction:column; }
+  .w-fb-row { display:grid; grid-template-columns:120px 70px 110px 80px 1fr 80px; align-items:center;
+              column-gap:16px; padding:6px 0; border-top:2px solid #ccc; }
+  .w-fb-row:first-child { border-top:none; }
+  .w-fb-name { font-size:38px; font-weight:800; }
+  .w-fb-icon { line-height:0; }
+  .w-fb-rain { font-size:26px; color:#222; white-space:nowrap; }
+  .w-fb-lo { font-size:38px; color:#444; text-align:right; font-variant-numeric:tabular-nums; }
+  .w-fb-hi { font-size:38px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .w-fb-track { position:relative; height:20px; background:#e2e2e2; border-radius:10px; }
+  .w-fb-fill { position:absolute; top:0; bottom:0; border-radius:10px;
+               background:linear-gradient(90deg, #8a8a8a, #000); }
+  .w-fb-now { position:absolute; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px;
+              border-radius:50%; background:#fff; border:5px solid #000; box-sizing:border-box; }
 </style>
 {% if data.main %}
 <section class="w-fc">
+  {% if options.style == "bars" %}
+  <div class="w-fb">
+    {% for d in data.main.days %}
+      <div class="w-fb-row">
+        <div class="w-fb-name">{{ d.dow }}</div>
+        <div class="w-fb-icon">{{ d.icon_svg | safe }}</div>
+        <div class="w-fb-rain">{% if d.precip_prob >= 30 %}☂ {{ d.precip_prob }}%{% endif %}</div>
+        <div class="w-fb-lo">{{ d.lo }}°</div>
+        <div class="w-fb-track">
+          <div class="w-fb-fill" style="left:{{ d.bar_left }}%; width:{{ d.bar_width }}%"></div>
+          {% if d.now_pos is defined %}<div class="w-fb-now" style="left:{{ d.now_pos }}%"></div>{% endif %}
+        </div>
+        <div class="w-fb-hi">{{ d.hi }}°</div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
   <div class="w-fc-main">
     {% for d in data.main.days %}
       <div class="w-fd">
@@ -24,6 +56,7 @@
       </div>
     {% endfor %}
   </div>
+  {% endif %}
   {% for loc in data.others %}
     <div class="w-fc-row">
       <div class="w-fc-row-name">{{ loc.name }}</div>

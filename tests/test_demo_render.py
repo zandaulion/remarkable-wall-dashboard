@@ -42,6 +42,10 @@ class DemoRender(unittest.TestCase):
     def test_home_card_shows_target_next_to_temperature(self):
         self.assertIn('class="w-house-set">→ 21.5°', self.html)
 
+    def test_forecast_as_bars_with_now_dot(self):
+        self.assertEqual(self.html.count('class="w-fb-row"'), 5)
+        self.assertEqual(self.html.count('class="w-fb-now"'), 1)
+
     def test_chart_has_labelled_axes(self):
         self.assertIn("°</text>", self.html)
 
