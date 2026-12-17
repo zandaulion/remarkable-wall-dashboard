@@ -82,7 +82,23 @@ def _build_recommendation(
     cur_feels: float,
     cur_wind: float,
     window: list[dict[str, float]],
+    near_hours: float = 4.0,
 ) -> dict[str, Any]:
+    """What to wear for going out now.
+
+    The clothes and the cold accessories are chosen for the next `near_hours`
+    (a typical outing). The rest of the window only adds a reminder when it gets
+    clearly colder later ("Seara 1° · căciulă"), so a cold night does not put a
+    winter coat on a mild afternoon. Rain is judged over the whole window: an
+    umbrella is cheap to carry.
+    """
+    near_idx = [i for i, h in enumerate(window) if h.get("h", i + 1) <= near_hours] or list(range(min(len(window), int(near_hours))))
+    near = [window[i] for i in near_idx]
+    later = [h for i, h in enumerate(window) if i not in set(near_idx)]
+    min_feels_near = min([cur_feels] + [h["feels"] for h in near])
+    max_wind_near = max([cur_wind] + [h["wind"] for h in near])
+    max_gust_near = max([cur_wind] + [h["gust"] for h in near])
+
     feels_vals = [cur_feels] + [h["feels"] for h in window]
     temp_vals = [cur_temp] + [h["temp"] for h in window]
     min_feels = min(feels_vals)
@@ -97,8 +113,8 @@ def _build_recommendation(
     total_snow = sum(h["snow"] for h in window)
     max_uv = max([0.0] + [h["uv"] for h in window])
 
-    # Dress for the colder end of the outing window (weighted toward current + min feels-like)
-    dress_temp = min(cur_feels, (cur_feels + min_feels) / 2.0)
+    # Dress for the colder end of the next few hours (weighted toward now)
+    dress_temp = min(cur_feels, (cur_feels + min_feels_near) / 2.0)
 
     chips: list[dict[str, Any]] = []
 
@@ -128,9 +144,9 @@ def _build_recommendation(
         chips.append({"label": "Haine de vară", "kind": "sun", "icon": _chip_icon("sun"), "emphasis": False})
 
     # 2. Cold accessories
-    if min_feels <= 2.0:
+    if min_feels_near <= 2.0:
         chips.append({"label": "Căciulă și mănuși", "kind": "hat", "icon": _chip_icon("hat"), "emphasis": True})
-    if min_feels <= 5.0 or (min_feels <= 9.0 and max_wind >= 20.0):
+    if min_feels_near <= 5.0 or (min_feels_near <= 9.0 and max_wind_near >= 20.0):
         chips.append({"label": "Fular", "kind": "scarf", "icon": _chip_icon("scarf"), "emphasis": False})
 
     # 3. Precipitation / snow / ice
@@ -142,12 +158,20 @@ def _build_recommendation(
         chips.append({"label": f"Ia o umbrelă ({int(round(max_pprob))}%)", "kind": "umbrella", "icon": _chip_icon("umbrella"), "emphasis": False})
 
     # 4. Wind
-    if max_wind >= 25.0 or max_gust >= 40.0:
-        chips.append({"label": f"Anti-vânt ({int(round(max_wind))} km/h)", "kind": "wind", "icon": _chip_icon("wind"), "emphasis": True})
+    if max_wind_near >= 25.0 or max_gust_near >= 40.0:
+        chips.append({"label": f"Anti-vânt ({int(round(max_wind_near))} km/h)", "kind": "wind", "icon": _chip_icon("wind"), "emphasis": True})
 
-    # 5. Temp swing across outing window
-    if (cur_feels - min_feels) >= 4.5:
-        chips.append({"label": f"Scade la {int(round(min_feels))}° mai târziu", "kind": "layers", "icon": _chip_icon("layers"), "emphasis": False})
+    # 5. Clearly colder later than during the outing: a reminder, not a heavier coat
+    coldest_later = min(later, key=lambda h: h["feels"]) if later else None
+    hat_later = coldest_later is not None and coldest_later["feels"] <= 2.0 < min_feels_near
+    if coldest_later is not None and (hat_later or coldest_later["feels"] <= min_feels_near - 3.0):
+        hour = coldest_later.get("hour")
+        when = "Seara" if hour is not None and (hour >= 17 or hour < 5) else "Mai târziu"
+        deg = int(round(coldest_later["feels"]))
+        if coldest_later["feels"] <= 2.0 and min_feels_near > 2.0:
+            chips.append({"label": f"{when} {deg}° · căciulă", "kind": "hat", "icon": _chip_icon("hat"), "emphasis": False})
+        else:
+            chips.append({"label": f"{when} {deg}° · strat în plus", "kind": "layers", "icon": _chip_icon("layers"), "emphasis": False})
     elif (max_feels - cur_feels) >= 6.0:
         chips.append({"label": f"Se încălzește la {int(round(max_feels))}°", "kind": "layers", "icon": _chip_icon("layers"), "emphasis": False})
 
@@ -219,6 +243,8 @@ class OutfitAdviceWidget(BaseWidget):
             if 0.0 <= diff_h <= horizon_hours:
                 window.append(
                     {
+                        "h": diff_h,
+                        "hour": dt.hour,
                         "temp": float(temps[i]) if i < len(temps) and temps[i] is not None else cur_temp,
                         "feels": float(feels[i]) if i < len(feels) and feels[i] is not None else cur_feels,
                         "pprob": float(pprobs[i]) if i < len(pprobs) and pprobs[i] is not None else 0.0,
