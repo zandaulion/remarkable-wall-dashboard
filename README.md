@@ -22,7 +22,9 @@ app (`./render.py --demo`). Right: the starter layout `install.sh` sets up, with
   48-hour chart with labelled axes and heating periods, from the
   [thermostat](https://github.com/zandaulion/thermostat) app.
 - **What to wear:** a one-line recommendation plus pictograms (jacket, boots, hat, umbrella…),
-  based on feels-like temperature, wind, rain, snow and UV over the coming hours.
+  based on feels-like temperature, wind, snow and UV over the next 4 hours (a typical outing).
+  A clearly colder evening adds a reminder tile ("Seara 1° · căciulă"); rain is judged over
+  the next 10 hours.
 - **Agenda:** the next days from any iCal calendar (Google Calendar's secret address works).
   Events marked private show as "busy".
 - **5-day forecast as temperature bars:** each day's low-to-high bar on one scale shared by all

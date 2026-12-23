@@ -1,3 +1,14 @@
+## What's new in v1.1.1
+
+- **Dressing advice for the next 4 hours:** the clothes and the hat, gloves and scarf now
+  follow the next 4 hours, not the coldest point of the next 10. A cold night no longer puts
+  a winter coat on a mild afternoon. When it gets clearly colder later, or crosses into hat
+  weather, a reminder tile says so ("Seara 1° · căciulă"). Checked against a week of real
+  weather: only midday cases with a cold night changed.
+- **Coat tile:** for feels-like 2–8° the tile now names the same garment as the headline,
+  "Palton sau geacă matlasată", instead of "Geacă groasă".
+- Screenshots refreshed.
+
 ## What's new in v1.1.0
 
 - **Forecast as temperature bars:** each day's low-to-high bar on one scale shared by all
