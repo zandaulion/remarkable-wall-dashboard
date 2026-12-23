@@ -1,3 +1,13 @@
+## What's new in v1.1.2
+
+- **Sweater tile:** the headline said "over a sweater or hoodie" but no pictogram showed it.
+  The four coat bands now add one: "Pulover sau hanorac", "Pulover cald",
+  "Strat termic + pulover" or "Pulover sau bluză".
+- **The most important tiles come first:** coat, sweater, hat, rain or snow, wind, the
+  evening reminder, scarf, boots, sun. The wall shows the top five (`max_tiles`); a sixth
+  made labels wrap and pushed the page past its bottom edge.
+- Screenshots refreshed.
+
 ## What's new in v1.1.1
 
 - **Dressing advice for the next 4 hours:** the clothes and the hat, gloves and scarf now
