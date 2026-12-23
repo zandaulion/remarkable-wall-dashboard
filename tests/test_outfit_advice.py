@@ -19,7 +19,7 @@ class OutfitAdvice(unittest.TestCase):
         rec = _build_recommendation(6.0, 3.6, 4.6, hours([3.9, 4.3, 4.1, 3.4, 2.8, 2.1, 1.4, 1.0, 0.8, 0.6]))
         self.assertTrue(rec["headline"].startswith("Palton"))
         # The tile names the same garment as the headline
-        self.assertEqual(labels(rec)[0], "Palton sau geacă matlasată")
+        self.assertEqual(labels(rec)[:2], ["Palton sau geacă matlasată", "Pulover sau hanorac"])
         self.assertNotIn("Căciulă și mănuși", labels(rec))
         self.assertIn("Fular", labels(rec))
         self.assertIn("Seara 1° · căciulă", labels(rec))
@@ -29,6 +29,15 @@ class OutfitAdvice(unittest.TestCase):
         self.assertTrue(rec["headline"].startswith("Geacă groasă de iarnă"))
         self.assertIn("Căciulă și mănuși", labels(rec))
         self.assertFalse(any(l.startswith(("Seara", "Mai târziu")) for l in labels(rec)))
+
+    def test_at_most_six_tiles_most_important_kept(self):
+        win = hours([-8.0] * 10)
+        for w in win:
+            w.update(pprob=80, wind=30, gust=50)
+        got = labels(_build_recommendation(-4.0, -9.0, 30.0, win))
+        self.assertEqual(len(got), 6)
+        self.assertEqual(got[:3], ["Geacă groasă de iarnă", "Strat termic + pulover", "Căciulă și mănuși"])
+        self.assertNotIn("Ghete îmblănite", got)  # least important, dropped first
 
     def test_rain_later_still_means_umbrella(self):
         win = hours([10.0] * 10)

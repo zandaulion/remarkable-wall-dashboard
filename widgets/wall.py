@@ -159,6 +159,9 @@ _PICTO = {
 }
 
 
+_PICTO["sweater"] = _PICTO["layers"]  # the "layers" drawing is a sweater
+
+
 def wall_picto(kind: str, size: int = 80) -> str:
     body = _PICTO.get(kind, _PICTO["coat"])
     return (
@@ -177,6 +180,8 @@ class WallAdvice(OutfitAdviceWidget):
 
     def fetch(self) -> dict[str, Any]:
         data = super().fetch()
+        # Tiles come most-important first; 5 is what fits one line at wall-readable size
+        data["chips"] = data["chips"][: int(self.options.get("max_tiles", 5))]
         size = int(self.options.get("icon_size", 80))
         for chip in data["chips"]:
             kind = chip.get("kind", "coat")

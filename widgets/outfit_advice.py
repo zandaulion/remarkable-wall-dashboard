@@ -74,7 +74,18 @@ def _chip_icon(kind: str, size: int = 15) -> str:
             '<polyline points="2.5,10.5 9,14.2 15.5,10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
         ),
     }
+    icons["sweater"] = icons["layers"]
     return s + icons.get(kind, icons["coat"]) + "</svg>"
+
+
+def _chip_priority(chip: dict[str, Any]) -> int:
+    """Which tiles survive when there are more than fit (6): most important first."""
+    label = chip["label"]
+    if label.startswith(("Seara", "Mai târziu")):
+        return 5
+    if label.startswith("Ninsoare"):
+        return 3
+    return {"coat": 0, "sweater": 1, "hat": 2, "umbrella": 3, "wind": 4, "scarf": 6, "boots": 7}.get(chip["kind"], 8)
 
 
 def _build_recommendation(
@@ -121,18 +132,22 @@ def _build_recommendation(
     # 1. Core thermal layer
     if dress_temp < -5.0:
         headline = "Geacă groasă de iarnă, strat termic, pulover și ghete îmblănite"
-        chips.append({"label": "Geacă groasă + termic", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
+        chips.append({"label": "Geacă groasă de iarnă", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
+        chips.append({"label": "Strat termic + pulover", "kind": "sweater", "icon": _chip_icon("sweater"), "emphasis": False})
         chips.append({"label": "Ghete îmblănite", "kind": "boots", "icon": _chip_icon("boots"), "emphasis": False})
     elif dress_temp < 2.0:
         headline = "Geacă groasă de iarnă, pulover cald și ghete călduroase"
         chips.append({"label": "Geacă de iarnă", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
+        chips.append({"label": "Pulover cald", "kind": "sweater", "icon": _chip_icon("sweater"), "emphasis": False})
         chips.append({"label": "Ghete calde", "kind": "boots", "icon": _chip_icon("boots"), "emphasis": False})
     elif dress_temp < 8.0:
         headline = "Palton sau geacă matlasată peste pulover ori hanorac"
         chips.append({"label": "Palton sau geacă matlasată", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
+        chips.append({"label": "Pulover sau hanorac", "kind": "sweater", "icon": _chip_icon("sweater"), "emphasis": False})
     elif dress_temp < 14.0:
         headline = "Geacă subțire sau trenci cu pulover ori bluză"
         chips.append({"label": "Geacă subțire", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": False})
+        chips.append({"label": "Pulover sau bluză", "kind": "sweater", "icon": _chip_icon("sweater"), "emphasis": False})
     elif dress_temp < 19.0:
         headline = "Bluză cu mânecă lungă sau cardigan ușor"
         chips.append({"label": "Strat ușor", "kind": "layers", "icon": _chip_icon("layers"), "emphasis": False})
@@ -191,7 +206,7 @@ def _build_recommendation(
 
     return {
         "headline": headline,
-        "chips": chips[:6],
+        "chips": sorted(chips, key=_chip_priority)[:6],
         "cur_temp": f"{cur_temp:.1f}°",
         "cur_feels": f"{cur_feels:.0f}°",
         "range_str": f"{int(round(min_temp))}°..{int(round(max_temp))}°",
