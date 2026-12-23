@@ -5,7 +5,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PNG="$ROOT/output/dashboard.png"
+OUT="${DASHBOARD_OUTPUT_DIR:-$ROOT/output}"
+PNG="$OUT/dashboard.png"
 # One-machine setups do not push anywhere.
 [ -n "${PUSH_TARGET:-}" ] || exit 0
 HOST="${PUSH_TARGET%%:*}"
@@ -21,6 +22,6 @@ ssh -T -o BatchMode=yes -o ConnectTimeout=15 "$HOST" \
 REMOTE_ENV="${REMOTE_ENV:-.config/rm2-dashboard/env}"
 ssh -T -o BatchMode=yes -o ConnectTimeout=15 "$HOST" \
   "set -a; . '$REMOTE_ENV' 2>/dev/null; set +a; curl -fsS -m 10 -H \"Authorization: Bearer \$DASHBOARD_TOKEN\" http://\$LISTEN_HOST:8119/tablet" \
-  > "$ROOT/output/tablet.json.tmp" 2>/dev/null \
-  && mv "$ROOT/output/tablet.json.tmp" "$ROOT/output/tablet.json" \
-  || rm -f "$ROOT/output/tablet.json.tmp"
+  > "$OUT/tablet.json.tmp" 2>/dev/null \
+  && mv "$OUT/tablet.json.tmp" "$OUT/tablet.json" \
+  || rm -f "$OUT/tablet.json.tmp"

@@ -3,8 +3,10 @@
 /config.*.yaml
 !/config.example.yaml
 cache/
+cache-*/
 cache.*/
 output/
+output-*/
 demo/out/
 *.env
 .env

@@ -35,7 +35,9 @@ def build_dashboard(
 
     discover_widgets()
 
-    cache_dir = cache_dir or ROOT / "cache"
+    # A second view (e.g. another house) needs its own cache: keys are per widget position
+    import os
+    cache_dir = cache_dir or Path(os.environ.get("DASHBOARD_CACHE_DIR") or ROOT / "cache")
     rendered_widgets = []
     for idx, spec in enumerate(widget_specs):
         w_type = spec["type"]
