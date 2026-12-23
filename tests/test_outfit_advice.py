@@ -18,6 +18,8 @@ class OutfitAdvice(unittest.TestCase):
         # A real day: 6° and feels 3.6° at 13:35, feels 0.6° by 23:00
         rec = _build_recommendation(6.0, 3.6, 4.6, hours([3.9, 4.3, 4.1, 3.4, 2.8, 2.1, 1.4, 1.0, 0.8, 0.6]))
         self.assertTrue(rec["headline"].startswith("Palton"))
+        # The tile names the same garment as the headline
+        self.assertEqual(labels(rec)[0], "Palton sau geacă matlasată")
         self.assertNotIn("Căciulă și mănuși", labels(rec))
         self.assertIn("Fular", labels(rec))
         self.assertIn("Seara 1° · căciulă", labels(rec))

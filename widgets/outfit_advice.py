@@ -129,7 +129,7 @@ def _build_recommendation(
         chips.append({"label": "Ghete calde", "kind": "boots", "icon": _chip_icon("boots"), "emphasis": False})
     elif dress_temp < 8.0:
         headline = "Palton sau geacă matlasată peste pulover ori hanorac"
-        chips.append({"label": "Geacă groasă", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
+        chips.append({"label": "Palton sau geacă matlasată", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": True})
     elif dress_temp < 14.0:
         headline = "Geacă subțire sau trenci cu pulover ori bluză"
         chips.append({"label": "Geacă subțire", "kind": "coat", "icon": _chip_icon("coat"), "emphasis": False})
